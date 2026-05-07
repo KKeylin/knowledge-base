@@ -1,0 +1,78 @@
+{
+  "cards": {
+    "concept": {
+      "title": "Concepto",
+      "description": "Patrón de microfrontend: múltiples builds independientes (remotes) comparten módulos en tiempo de ejecución — sin npm-publish ni recompilación.",
+      "note": "// cada uno se despliega de forma independiente"
+    },
+    "terms": {
+      "title": "Términos Clave",
+      "host_desc": "Consumidor — carga módulos externos en tiempo de ejecución",
+      "remote_desc": "Proveedor — exporta sus módulos al exterior",
+      "exposes_desc": "Lo que el remote proporciona (componentes, utilidades, store)",
+      "remotes_desc": "Lista de builds remotas en el host",
+      "shared_desc": "Singletons: React, Redux, etc.",
+      "remoteEntry_desc": "Punto de entrada manifiesto/bootstrap del remote"
+    },
+    "remote_config": { "title": "Remote — webpack.config.js" },
+    "host_config":   { "title": "Host — webpack.config.js" },
+    "consumption":   { "title": "Consumo en el Código" },
+    "shared_issues": {
+      "title": "shared — problemas comunes",
+      "item1": "<b>singleton: true</b> — React, Redux, MobX, Router. De lo contrario, dos instancias.",
+      "item2": "<b>eager: true</b> — solo en el punto de entrada del host (de lo contrario chunk-split falla).",
+      "item3": "<b>requiredVersion</b> — restricción semántica; desajuste causa fallback a la copia propia.",
+      "item4": "<b>strictVersion: true</b> — lanza error en lugar de fallback.",
+      "item5": "Diferentes versiones minor de React en host y remote — <b>siempre un bug</b> con singleton."
+    },
+    "bootstrap": {
+      "title": "Bootstrap trick (¡obligatorio!)",
+      "description": "Webpack debe resolver shared antes de ejecutar el código. Se necesita un async boundary:"
+    },
+    "vite": { "title": "Vite / Rsbuild / Next.js" },
+    "mf2": {
+      "title": "Module Federation 2.0",
+      "item1": "<b>@module-federation/enhanced</b> — nuevo paquete (reemplaza el plugin webpack)",
+      "item2": "<b>Runtime SDK</b> — <code>loadRemote()</code>, <code>registerRemotes()</code> en tiempo de ejecución",
+      "item3": "<b>Type sharing</b> — generación automática de d.ts via <code>@module-federation/dts-plugin</code>",
+      "item4": "<b>Manifest</b> — <code>mf-manifest.json</code> en lugar de remoteEntry para metadatos",
+      "item5": "<b>Storybook / Rspack</b> — soporte nativo"
+    },
+    "types": {
+      "title": "Tipos desde Remote (dts-plugin)",
+      "note": "// los tipos se descargan al iniciar el dev-server del host"
+    },
+    "patterns": {
+      "title": "Patrones Arquitectónicos",
+      "item1": "<b>Shell + Feature remotes</b> — shell gestiona el routing, cada feature-team despliega su remote",
+      "item2": "<b>Shared Design System</b> — un remote con UI-kit, todos los hosts lo consumen",
+      "item3": "<b>Vertical slice</b> — cada remote es un slice completo: API + store + UI",
+      "item4": "<b>Config-driven remotes</b> — URLs de remotes desde server-config, hot-swap sin redesplegar host",
+      "item5": "<b>Shared Store</b> — exportar Redux slice o Zustand store via exposes",
+      "item6": "<b>Event Bus</b> — evento window como IPC desacoplado entre remotes",
+      "item7": "<b>Lazy routes</b> — React.lazy + Suspense + ErrorBoundary en cada ruta remote",
+      "item8": "<b>Version lock</b> — requiredVersion + verificación CI para compatibilidad shared"
+    },
+    "debug": {
+      "title": "Debug y Diagnóstico",
+      "item1": "<b>window.__webpack_require__</b> — inspeccionar chunks cargados en DevTools",
+      "item2": "<b>Network tab</b> — remoteEntry.js debe cargarse solo una vez",
+      "item3": "<b>Shared singleton warning</b> — en consola cuando la versión está duplicada",
+      "item4": "<b>@module-federation/dashboard</b> — GUI para monitorizar remotes",
+      "item5": "Dos instancias de React: verificar <code>singleton</code> y una sola versión en todos los node_modules"
+    },
+    "checklist": {
+      "title": "Checklist de Producción",
+      "item1": "✓ <b>CORS</b> en CDN/servidor remote — el host debe poder obtener remoteEntry.js",
+      "item2": "✓ <b>publicPath: 'auto'</b> en remote — de lo contrario los chunks cargan desde URL incorrecta",
+      "item3": "✓ <b>ErrorBoundary</b> alrededor de cada componente lazy remote",
+      "item4": "✓ <b>Fallback UI</b> cuando el remote no está disponible",
+      "item5": "✓ <b>Cache-busting</b> para remoteEntry.js (no-store o hash)",
+      "item6": "✓ Un pipeline CI verifica la compatibilidad de versiones shared"
+    }
+  },
+  "footer": {
+    "text": "Module Federation Cheatsheet · Webpack 5 + MF 2.0",
+    "link": "github.com/module-federation/core"
+  }
+}

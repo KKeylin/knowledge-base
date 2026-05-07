@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module Federation — Шпаргалка</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0b0d12;
+    --surface: #13161f;
+    --surface2: #1c2030;
+    --border: #252a3a;
+    --accent: #5b8af5;
+    --accent2: #f5a623;
+    --accent3: #52d9a0;
+    --accent4: #e05c8a;
+    --text: #d4d9ee;
+    --muted: #6b738f;
+    --code-bg: #0d1017;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 32px 24px;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 36px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+  }
+  .header h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #fff;
+  }
+  .header h1 span { color: var(--accent); }
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    background: var(--accent);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .badge.v2 { background: var(--accent2); color: #111; }
+
+  /* GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--stripe, var(--accent));
+  }
+  .card.yellow { --stripe: var(--accent2); }
+  .card.green  { --stripe: var(--accent3); }
+  .card.pink   { --stripe: var(--accent4); }
+  .card.blue   { --stripe: var(--accent); }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--stripe, var(--accent));
+    margin-bottom: 14px;
+  }
+
+  /* CODE BLOCKS */
+  pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    line-height: 1.7;
+    margin-bottom: 10px;
+    white-space: pre;
+  }
+
+  .kw  { color: #7aa2f7; }   /* keyword */
+  .str { color: #9ece6a; }   /* string */
+  .key { color: #e0af68; }   /* key */
+  .fn  { color: #bb9af7; }   /* function/method */
+  .cmt { color: #565f89; font-style: italic; }
+  .num { color: #ff9e64; }   /* numbers / booleans */
+  .tag { color: #f7768e; }   /* html-like */
+
+  /* PROSE */
+  p { color: var(--text); margin-bottom: 8px; font-size: 13px; }
+  ul { padding-left: 18px; }
+  li { color: var(--text); font-size: 13px; margin-bottom: 4px; }
+  li b { color: #fff; }
+
+  .note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* TERM TABLE */
+  .term-table { width: 100%; border-collapse: collapse; }
+  .term-table td { padding: 5px 6px; font-size: 12.5px; vertical-align: top; }
+  .term-table td:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent2);
+    white-space: nowrap;
+    padding-right: 12px;
+  }
+  .term-table tr:not(:last-child) td { border-bottom: 1px solid var(--border); }
+
+  /* FLOW */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .flow-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .flow-box.host   { border-color: var(--accent);  color: var(--accent); }
+  .flow-box.remote { border-color: var(--accent3); color: var(--accent3); }
+  .flow-arrow { color: var(--muted); font-size: 16px; }
+
+  /* WIDE CARD */
+  .card.wide { grid-column: 1 / -1; }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 28px;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    color: var(--muted);
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Module <span>Federation</span></h1>
+  <span class="badge">Webpack 5</span>
+  <span class="badge v2">MF 2.0</span>
+</div>
+
+<div class="grid">
+
+  <!-- ── КОНЦЕПЦИЯ ── -->
+  <div class="card blue">
+    <div class="card-title">Концепция</div>
+    <p>Паттерн микрофронтенда: несколько независимых сборок (remotes) шарят модули в рантайме — без npm-publish и перекомпиляции.</p>
+    <div class="flow">
+      <div class="flow-box host">Host App</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box remote">Remote A</div>
+      <div class="flow-arrow">+</div>
+      <div class="flow-box remote">Remote B</div>
+    </div>
+    <p class="note">// каждый деплоится независимо</p>
+  </div>
+
+  <!-- ── ТЕРМИНЫ ── -->
+  <div class="card yellow">
+    <div class="card-title">Ключевые термины</div>
+    <table class="term-table">
+      <tr><td>Host</td><td>Потребитель — загружает чужие модули в рантайме</td></tr>
+      <tr><td>Remote</td><td>Поставщик — экспортирует свои модули наружу</td></tr>
+      <tr><td>Exposes</td><td>Что remote отдаёт (компоненты, утилиты, стор)</td></tr>
+      <tr><td>Remotes</td><td>Список удалённых сборок у host-а</td></tr>
+      <tr><td>Shared</td><td>Синглтоны: React, Redux и т.п.</td></tr>
+      <tr><td>remoteEntry.js</td><td>Манифест-бутстрап точки remote</td></tr>
+    </table>
+  </div>
+
+  <!-- ── REMOTE CONFIG ── -->
+  <div class="card green">
+    <div class="card-title">Remote — webpack.config.js</div>
+<pre><span class="kw">new</span> <span class="fn">ModuleFederationPlugin</span>({
+  <span class="key">name</span>: <span class="str">'shell_remote'</span>,
+  <span class="key">filename</span>: <span class="str">'remoteEntry.js'</span>,
+  <span class="key">exposes</span>: {
+    <span class="str">'./Button'</span>: <span class="str">'./src/Button'</span>,
+    <span class="str">'./useAuth'</span>: <span class="str">'./src/hooks/useAuth'</span>,
+  },
+  <span class="key">shared</span>: {
+    <span class="key">react</span>: { <span class="key">singleton</span>: <span class="num">true</span>, <span class="key">eager</span>: <span class="num">false</span> },
+    <span class="str">'react-dom'</span>: { <span class="key">singleton</span>: <span class="num">true</span> },
+  },
+})</pre>
+  </div>
+
+  <!-- ── HOST CONFIG ── -->
+  <div class="card blue">
+    <div class="card-title">Host — webpack.config.js</div>
+<pre><span class="kw">new</span> <span class="fn">ModuleFederationPlugin</span>({
+  <span class="key">name</span>: <span class="str">'host'</span>,
+  <span class="key">remotes</span>: {
+    <span class="cmt">// локальный алиас: 'имя_remote@url/entry'</span>
+    <span class="key">shell_remote</span>: <span class="str">'shell_remote@https://cdn.ex/remoteEntry.js'</span>,
+    <span class="key">dashboard</span>:    <span class="str">'dashboard@https://dash.ex/remoteEntry.js'</span>,
+  },
+  <span class="key">shared</span>: {
+    <span class="key">react</span>: { <span class="key">singleton</span>: <span class="num">true</span>, <span class="key">requiredVersion</span>: <span class="str">'^18'</span> },
+  },
+})</pre>
+  </div>
+
+  <!-- ── DYNAMIC IMPORT ── -->
+  <div class="card pink">
+    <div class="card-title">Потребление в коде</div>
+<pre><span class="cmt">// статический (compile-time алиас)</span>
+<span class="kw">const</span> Button = <span class="fn">React.lazy</span>(() =>
+  <span class="fn">import</span>(<span class="str">'shell_remote/Button'</span>)
+);
+
+<span class="cmt">// динамический (runtime URL)</span>
+<span class="kw">const</span> loadRemote = <span class="kw">async</span> (url, scope, module) => {
+  <span class="kw">await</span> <span class="fn">__webpack_init_sharing__</span>(<span class="str">'default'</span>);
+  <span class="kw">const</span> container = window[scope];
+  <span class="kw">await</span> container.<span class="fn">init</span>(__webpack_share_scopes__.default);
+  <span class="kw">const</span> factory = <span class="kw">await</span> container.<span class="fn">get</span>(module);
+  <span class="kw">return</span> <span class="fn">factory</span>();
+};</pre>
+  </div>
+
+  <!-- ── SHARED GOTCHAS ── -->
+  <div class="card yellow">
+    <div class="card-title">shared — частые проблемы</div>
+    <ul>
+      <li><b>singleton: true</b> — React, Redux, MobX, Router. Иначе два инстанса.</li>
+      <li><b>eager: true</b> — только в точке входа host (иначе chunk-split сломается).</li>
+      <li><b>requiredVersion</b> — семантическое ограничение; при несовпадении — fallback к своей копии.</li>
+      <li><b>strictVersion: true</b> — выбрасывает ошибку вместо fallback.</li>
+      <li>Разные minor-версии React у host и remote — <b>всегда баг</b> при singleton.</li>
+    </ul>
+  </div>
+
+  <!-- ── BOOTSTRAP TRICK ── -->
+  <div class="card green">
+    <div class="card-title">Bootstrap trick (обязательно!)</div>
+    <p>Webpack должен разрешить shared до выполнения кода. Нужен async boundary:</p>
+<pre><span class="cmt">// src/index.js (точка входа)</span>
+<span class="fn">import</span>(<span class="str">'./bootstrap'</span>); <span class="cmt">// НЕ import напрямую!</span>
+
+<span class="cmt">// src/bootstrap.js</span>
+<span class="kw">import</span> React <span class="kw">from</span> <span class="str">'react'</span>;
+<span class="kw">import</span> ReactDOM <span class="kw">from</span> <span class="str">'react-dom/client'</span>;
+<span class="kw">import</span> App <span class="kw">from</span> <span class="str">'./App'</span>;
+ReactDOM.<span class="fn">createRoot</span>(document.<span class="fn">getElementById</span>(<span class="str">'root'</span>))
+        .<span class="fn">render</span>(&lt;<span class="tag">App</span> /&gt;);</pre>
+  </div>
+
+  <!-- ── VITE / RSBUILD ── -->
+  <div class="card pink">
+    <div class="card-title">Vite / Rsbuild / Next.js</div>
+<pre><span class="cmt">// vite.config.ts — vite-plugin-federation</span>
+<span class="fn">federation</span>({
+  <span class="key">name</span>: <span class="str">'remote'</span>,
+  <span class="key">filename</span>: <span class="str">'remoteEntry.js'</span>,
+  <span class="key">exposes</span>: { <span class="str">'./Comp'</span>: <span class="str">'./src/Comp'</span> },
+  <span class="key">shared</span>: [<span class="str">'react'</span>, <span class="str">'react-dom'</span>],
+})
+
+<span class="cmt">// next.config.js — @module-federation/nextjs-mf</span>
+<span class="kw">const</span> { <span class="fn">NextFederationPlugin</span> } = <span class="fn">require</span>(
+  <span class="str">'@module-federation/nextjs-mf'</span>
+);
+<span class="cmt">// использование аналогично webpack</span></pre>
+  </div>
+
+  <!-- ── MF 2.0 ── -->
+  <div class="card blue">
+    <div class="card-title">Module Federation 2.0</div>
+    <ul>
+      <li><b>@module-federation/enhanced</b> — новый пакет (замена плагину webpack)</li>
+      <li><b>Runtime SDK</b> — <code>loadRemote()</code>, <code>registerRemotes()</code> в рантайме</li>
+      <li><b>Type sharing</b> — автогенерация d.ts через <code>@module-federation/dts-plugin</code></li>
+      <li><b>Manifest</b> — <code>mf-manifest.json</code> вместо remoteEntry для метаданных</li>
+      <li><b>Storybook / Rspack</b> — нативная поддержка</li>
+    </ul>
+<pre><span class="cmt">// MF 2.0 runtime API</span>
+<span class="kw">import</span> { <span class="fn">loadRemote</span> } <span class="kw">from</span> <span class="str">'@module-federation/enhanced/runtime'</span>;
+
+<span class="kw">const</span> mod = <span class="kw">await</span> <span class="fn">loadRemote</span>(<span class="str">'dashboard/Chart'</span>);</pre>
+  </div>
+
+  <!-- ── ТИПЫ ── -->
+  <div class="card yellow">
+    <div class="card-title">Типы из Remote (dts-plugin)</div>
+<pre><span class="cmt">// remote webpack.config</span>
+<span class="kw">new</span> <span class="fn">ModuleFederationPlugin</span>({
+  <span class="key">dts</span>: { <span class="key">generateTypes</span>: {} }, <span class="cmt">// MF 2.0</span>
+})
+
+<span class="cmt">// host webpack.config</span>
+<span class="kw">new</span> <span class="fn">ModuleFederationPlugin</span>({
+  <span class="key">dts</span>: {
+    <span class="key">consumeTypes</span>: { <span class="key">remoteTypesFolder</span>: <span class="str">'./@mf-types'</span> }
+  },
+})</pre>
+    <p class="note">// типы качаются при старте dev-сервера host-а</p>
+  </div>
+
+  <!-- ── ПАТТЕРНЫ ── -->
+  <div class="card green wide">
+    <div class="card-title">Архитектурные паттерны</div>
+    <div class="two-col">
+      <div>
+        <ul>
+          <li><b>Shell + Feature remotes</b> — shell держит роутинг, каждый feature-team деплоит свой remote</li>
+          <li><b>Shared Design System</b> — один remote с UI-kit, все host-ы потребляют</li>
+          <li><b>Vertical slice</b> — каждый remote — полный slice: API + стор + UI</li>
+          <li><b>Config-driven remotes</b> — URL remotes из server-config, hot-swap без передеплоя host-а</li>
+        </ul>
+      </div>
+      <div>
+        <ul>
+          <li><b>Shared Store</b> — через exposes отдаём Redux slice или Zustand store</li>
+          <li><b>Event Bus</b> — window-событие как decoupled IPC между remotes</li>
+          <li><b>Lazy routes</b> — React.lazy + Suspense + ErrorBoundary на каждый remote-маршрут</li>
+          <li><b>Version lock</b> — requiredVersion + CI-проверка на совместимость shared</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ДЕБАГ ── -->
+  <div class="card pink">
+    <div class="card-title">Дебаг и диагностика</div>
+    <ul>
+      <li><b>window.__webpack_require__</b> — инспекция загруженных чанков в DevTools</li>
+      <li><b>Network tab</b> — remoteEntry.js должен грузиться один раз</li>
+      <li><b>Shared singleton warning</b> — в консоли при дублировании версии</li>
+      <li><b>@module-federation/dashboard</b> — GUI для мониторинга remotes</li>
+      <li>Два инстанса React: проверь <code>singleton</code> и одну версию во всех node_modules</li>
+    </ul>
+  </div>
+
+  <!-- ── ЧЕКЛИСТ ── -->
+  <div class="card blue">
+    <div class="card-title">Production чеклист</div>
+    <ul>
+      <li>✓ <b>CORS</b> на CDN/сервере remote — host должен забирать remoteEntry.js</li>
+      <li>✓ <b>publicPath: 'auto'</b> у remote — иначе чанки по неверному URL</li>
+      <li>✓ <b>ErrorBoundary</b> вокруг каждого lazy remote-компонента</li>
+      <li>✓ <b>Fallback UI</b> при недоступности remote</li>
+      <li>✓ <b>Cache-busting</b> для remoteEntry.js (no-store или hash)</li>
+      <li>✓ Один CI-пайплайн проверяет совместимость версий shared</li>
+    </ul>
+  </div>
+
+</div>
+
+<div class="footer">
+  <span>Module Federation Cheatsheet · Webpack 5 + MF 2.0</span>
+  <span>github.com/module-federation/core</span>
+</div>
+
+</body>
+</html>

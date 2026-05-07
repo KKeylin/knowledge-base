@@ -1,0 +1,157 @@
+<div class="header">
+  <div class="header-left">
+    <h1>Module <span>Federation</span></h1>
+    <span class="badge">Webpack 5</span>
+    <span class="badge v2">MF 2.0</span>
+  </div>
+  <div class="lang-switcher">
+    @for (l of languages; track l.code) {
+      <button [class.active]="currentLang === l.code" (click)="setLang(l.code)">
+        {{ l.flag }} {{ l.code.toUpperCase() }}
+      </button>
+    }
+  </div>
+</div>
+
+<div class="grid">
+
+  <!-- CONCEPT -->
+  <div class="card blue">
+    <div class="card-title">{{ 'cards.concept.title' | translate }}</div>
+    <p>{{ 'cards.concept.description' | translate }}</p>
+    <div class="flow">
+      <div class="flow-box host">Host App</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-box remote">Remote A</div>
+      <div class="flow-arrow">+</div>
+      <div class="flow-box remote">Remote B</div>
+    </div>
+    <p class="note">{{ 'cards.concept.note' | translate }}</p>
+  </div>
+
+  <!-- TERMS -->
+  <div class="card yellow">
+    <div class="card-title">{{ 'cards.terms.title' | translate }}</div>
+    <table class="term-table">
+      <tr><td>Host</td><td>{{ 'cards.terms.host_desc' | translate }}</td></tr>
+      <tr><td>Remote</td><td>{{ 'cards.terms.remote_desc' | translate }}</td></tr>
+      <tr><td>Exposes</td><td>{{ 'cards.terms.exposes_desc' | translate }}</td></tr>
+      <tr><td>Remotes</td><td>{{ 'cards.terms.remotes_desc' | translate }}</td></tr>
+      <tr><td>Shared</td><td>{{ 'cards.terms.shared_desc' | translate }}</td></tr>
+      <tr><td>remoteEntry.js</td><td>{{ 'cards.terms.remoteEntry_desc' | translate }}</td></tr>
+    </table>
+  </div>
+
+  <!-- REMOTE CONFIG -->
+  <div class="card green">
+    <div class="card-title">{{ 'cards.remote_config.title' | translate }}</div>
+    <pre [innerHTML]="s['remote_config']"></pre>
+  </div>
+
+  <!-- HOST CONFIG -->
+  <div class="card blue">
+    <div class="card-title">{{ 'cards.host_config.title' | translate }}</div>
+    <pre [innerHTML]="s['host_config']"></pre>
+  </div>
+
+  <!-- CONSUMPTION -->
+  <div class="card pink">
+    <div class="card-title">{{ 'cards.consumption.title' | translate }}</div>
+    <pre [innerHTML]="s['consumption']"></pre>
+  </div>
+
+  <!-- SHARED ISSUES -->
+  <div class="card yellow">
+    <div class="card-title">{{ 'cards.shared_issues.title' | translate }}</div>
+    <ul>
+      <li [innerHTML]="'cards.shared_issues.item1' | translate"></li>
+      <li [innerHTML]="'cards.shared_issues.item2' | translate"></li>
+      <li [innerHTML]="'cards.shared_issues.item3' | translate"></li>
+      <li [innerHTML]="'cards.shared_issues.item4' | translate"></li>
+      <li [innerHTML]="'cards.shared_issues.item5' | translate"></li>
+    </ul>
+  </div>
+
+  <!-- BOOTSTRAP TRICK -->
+  <div class="card green">
+    <div class="card-title">{{ 'cards.bootstrap.title' | translate }}</div>
+    <p>{{ 'cards.bootstrap.description' | translate }}</p>
+    <pre [innerHTML]="s['bootstrap']"></pre>
+  </div>
+
+  <!-- VITE -->
+  <div class="card pink">
+    <div class="card-title">{{ 'cards.vite.title' | translate }}</div>
+    <pre [innerHTML]="s['vite']"></pre>
+  </div>
+
+  <!-- MF 2.0 -->
+  <div class="card blue">
+    <div class="card-title">{{ 'cards.mf2.title' | translate }}</div>
+    <ul>
+      <li [innerHTML]="'cards.mf2.item1' | translate"></li>
+      <li [innerHTML]="'cards.mf2.item2' | translate"></li>
+      <li [innerHTML]="'cards.mf2.item3' | translate"></li>
+      <li [innerHTML]="'cards.mf2.item4' | translate"></li>
+      <li [innerHTML]="'cards.mf2.item5' | translate"></li>
+    </ul>
+    <pre [innerHTML]="s['mf2']"></pre>
+  </div>
+
+  <!-- TYPES -->
+  <div class="card yellow">
+    <div class="card-title">{{ 'cards.types.title' | translate }}</div>
+    <pre [innerHTML]="s['types']"></pre>
+    <p class="note">{{ 'cards.types.note' | translate }}</p>
+  </div>
+
+  <!-- PATTERNS (wide) -->
+  <div class="card green wide">
+    <div class="card-title">{{ 'cards.patterns.title' | translate }}</div>
+    <div class="two-col">
+      <ul>
+        <li [innerHTML]="'cards.patterns.item1' | translate"></li>
+        <li [innerHTML]="'cards.patterns.item2' | translate"></li>
+        <li [innerHTML]="'cards.patterns.item3' | translate"></li>
+        <li [innerHTML]="'cards.patterns.item4' | translate"></li>
+      </ul>
+      <ul>
+        <li [innerHTML]="'cards.patterns.item5' | translate"></li>
+        <li [innerHTML]="'cards.patterns.item6' | translate"></li>
+        <li [innerHTML]="'cards.patterns.item7' | translate"></li>
+        <li [innerHTML]="'cards.patterns.item8' | translate"></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- DEBUG -->
+  <div class="card pink">
+    <div class="card-title">{{ 'cards.debug.title' | translate }}</div>
+    <ul>
+      <li [innerHTML]="'cards.debug.item1' | translate"></li>
+      <li [innerHTML]="'cards.debug.item2' | translate"></li>
+      <li [innerHTML]="'cards.debug.item3' | translate"></li>
+      <li [innerHTML]="'cards.debug.item4' | translate"></li>
+      <li [innerHTML]="'cards.debug.item5' | translate"></li>
+    </ul>
+  </div>
+
+  <!-- CHECKLIST -->
+  <div class="card blue">
+    <div class="card-title">{{ 'cards.checklist.title' | translate }}</div>
+    <ul>
+      <li [innerHTML]="'cards.checklist.item1' | translate"></li>
+      <li [innerHTML]="'cards.checklist.item2' | translate"></li>
+      <li [innerHTML]="'cards.checklist.item3' | translate"></li>
+      <li [innerHTML]="'cards.checklist.item4' | translate"></li>
+      <li [innerHTML]="'cards.checklist.item5' | translate"></li>
+      <li [innerHTML]="'cards.checklist.item6' | translate"></li>
+    </ul>
+  </div>
+
+</div>
+
+<div class="footer">
+  <span>{{ 'footer.text' | translate }}</span>
+  <span>{{ 'footer.link' | translate }}</span>
+</div>

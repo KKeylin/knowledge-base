@@ -1,0 +1,78 @@
+{
+  "cards": {
+    "concept": {
+      "title": "Концепция",
+      "description": "Паттерн микрофронтенда: несколько независимых сборок (remotes) шарят модули в рантайме — без npm-publish и перекомпиляции.",
+      "note": "// каждый деплоится независимо"
+    },
+    "terms": {
+      "title": "Ключевые термины",
+      "host_desc": "Потребитель — загружает чужие модули в рантайме",
+      "remote_desc": "Поставщик — экспортирует свои модули наружу",
+      "exposes_desc": "Что remote отдаёт (компоненты, утилиты, стор)",
+      "remotes_desc": "Список удалённых сборок у host-а",
+      "shared_desc": "Синглтоны: React, Redux и т.п.",
+      "remoteEntry_desc": "Манифест-бутстрап точки remote"
+    },
+    "remote_config": { "title": "Remote — webpack.config.js" },
+    "host_config":   { "title": "Host — webpack.config.js" },
+    "consumption":   { "title": "Потребление в коде" },
+    "shared_issues": {
+      "title": "shared — частые проблемы",
+      "item1": "<b>singleton: true</b> — React, Redux, MobX, Router. Иначе два инстанса.",
+      "item2": "<b>eager: true</b> — только в точке входа host (иначе chunk-split сломается).",
+      "item3": "<b>requiredVersion</b> — семантическое ограничение; при несовпадении — fallback к своей копии.",
+      "item4": "<b>strictVersion: true</b> — выбрасывает ошибку вместо fallback.",
+      "item5": "Разные minor-версии React у host и remote — <b>всегда баг</b> при singleton."
+    },
+    "bootstrap": {
+      "title": "Bootstrap trick (обязательно!)",
+      "description": "Webpack должен разрешить shared до выполнения кода. Нужен async boundary:"
+    },
+    "vite": { "title": "Vite / Rsbuild / Next.js" },
+    "mf2": {
+      "title": "Module Federation 2.0",
+      "item1": "<b>@module-federation/enhanced</b> — новый пакет (замена плагину webpack)",
+      "item2": "<b>Runtime SDK</b> — <code>loadRemote()</code>, <code>registerRemotes()</code> в рантайме",
+      "item3": "<b>Type sharing</b> — автогенерация d.ts через <code>@module-federation/dts-plugin</code>",
+      "item4": "<b>Manifest</b> — <code>mf-manifest.json</code> вместо remoteEntry для метаданных",
+      "item5": "<b>Storybook / Rspack</b> — нативная поддержка"
+    },
+    "types": {
+      "title": "Типы из Remote (dts-plugin)",
+      "note": "// типы качаются при старте dev-сервера host-а"
+    },
+    "patterns": {
+      "title": "Архитектурные паттерны",
+      "item1": "<b>Shell + Feature remotes</b> — shell держит роутинг, каждый feature-team деплоит свой remote",
+      "item2": "<b>Shared Design System</b> — один remote с UI-kit, все host-ы потребляют",
+      "item3": "<b>Vertical slice</b> — каждый remote — полный slice: API + стор + UI",
+      "item4": "<b>Config-driven remotes</b> — URL remotes из server-config, hot-swap без передеплоя host-а",
+      "item5": "<b>Shared Store</b> — через exposes отдаём Redux slice или Zustand store",
+      "item6": "<b>Event Bus</b> — window-событие как decoupled IPC между remotes",
+      "item7": "<b>Lazy routes</b> — React.lazy + Suspense + ErrorBoundary на каждый remote-маршрут",
+      "item8": "<b>Version lock</b> — requiredVersion + CI-проверка на совместимость shared"
+    },
+    "debug": {
+      "title": "Дебаг и диагностика",
+      "item1": "<b>window.__webpack_require__</b> — инспекция загруженных чанков в DevTools",
+      "item2": "<b>Network tab</b> — remoteEntry.js должен грузиться один раз",
+      "item3": "<b>Shared singleton warning</b> — в консоли при дублировании версии",
+      "item4": "<b>@module-federation/dashboard</b> — GUI для мониторинга remotes",
+      "item5": "Два инстанса React: проверь <code>singleton</code> и одну версию во всех node_modules"
+    },
+    "checklist": {
+      "title": "Production чеклист",
+      "item1": "✓ <b>CORS</b> на CDN/сервере remote — host должен забирать remoteEntry.js",
+      "item2": "✓ <b>publicPath: 'auto'</b> у remote — иначе чанки по неверному URL",
+      "item3": "✓ <b>ErrorBoundary</b> вокруг каждого lazy remote-компонента",
+      "item4": "✓ <b>Fallback UI</b> при недоступности remote",
+      "item5": "✓ <b>Cache-busting</b> для remoteEntry.js (no-store или hash)",
+      "item6": "✓ Один CI-пайплайн проверяет совместимость версий shared"
+    }
+  },
+  "footer": {
+    "text": "Module Federation Cheatsheet · Webpack 5 + MF 2.0",
+    "link": "github.com/module-federation/core"
+  }
+}
