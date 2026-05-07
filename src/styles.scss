@@ -1,1 +1,20 @@
-/* You can add global styles to this file, and also import other style files */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0b0d12;
+  --surface: #13161f;
+  --surface2: #1c2030;
+  --border: #252a3a;
+  --accent: #5b8af5;
+  --accent2: #f5a623;
+  --accent3: #52d9a0;
+  --accent4: #e05c8a;
+  --text: #d4d9ee;
+  --muted: #6b738f;
+  --code-bg: #0d1017;
+}
+
+html, body {
+  background: var(--bg);
+  min-height: 100%;
+}

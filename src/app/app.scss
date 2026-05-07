@@ -1,26 +1,9 @@
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-:root {
-  --bg: #0b0d12;
-  --surface: #13161f;
-  --surface2: #1c2030;
-  --border: #252a3a;
-  --accent: #5b8af5;
-  --accent2: #f5a623;
-  --accent3: #52d9a0;
-  --accent4: #e05c8a;
-  --text: #d4d9ee;
-  --muted: #6b738f;
-  --code-bg: #0d1017;
-}
-
 :host {
   display: block;
-  background: var(--bg);
-  color: var(--text);
   font-family: 'Syne', sans-serif;
   font-size: 14px;
   line-height: 1.6;
+  color: var(--text);
   padding: 32px 24px;
   min-height: 100vh;
 }
@@ -135,7 +118,7 @@
   margin-bottom: 14px;
 }
 
-// CODE BLOCKS
+// CODE BLOCKS — spans are injected via innerHTML, need ::ng-deep
 pre {
   font-family: 'JetBrains Mono', monospace;
   font-size: 12px;
@@ -148,15 +131,13 @@ pre {
   margin-bottom: 10px;
   white-space: pre;
 
-  ::ng-deep {
-    .kw  { color: #7aa2f7; }
-    .str { color: #9ece6a; }
-    .key { color: #e0af68; }
-    .fn  { color: #bb9af7; }
-    .cmt { color: #565f89; font-style: italic; }
-    .num { color: #ff9e64; }
-    .tag { color: #f7768e; }
-  }
+  ::ng-deep .kw  { color: #7aa2f7; }
+  ::ng-deep .str { color: #9ece6a; }
+  ::ng-deep .key { color: #e0af68; }
+  ::ng-deep .fn  { color: #bb9af7; }
+  ::ng-deep .cmt { color: #565f89; font-style: italic; }
+  ::ng-deep .num { color: #ff9e64; }
+  ::ng-deep .tag { color: #f7768e; }
 }
 
 // PROSE
